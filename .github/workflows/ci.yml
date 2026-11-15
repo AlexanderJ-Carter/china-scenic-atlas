@@ -39,14 +39,20 @@ jobs:
       - name: Data validation
         run: npm run data:validate
 
+      - name: Install Chrome
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq google-chrome-stable
+          google-chrome-stable --version
+
       - name: E2E smoke test
         env:
-          CHROME_PATH: /usr/bin/google-chrome
+          CHROME_PATH: /usr/bin/google-chrome-stable
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq google-chrome-stable
-          npm run preview -- --port 4173 &
-          for i in $(seq 1 30); do curl -sf http://localhost:4173/ >/dev/null && break || sleep 1; done
-          node scripts/e2e-smoke.mjs http://localhost:4173/
+          npm run preview -- --host 127.0.0.1 --port 4173 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4173/ >/dev/null && break || sleep 1; done
+          curl -sf http://127.0.0.1:4173/ >/dev/null
+          node scripts/e2e-smoke.mjs http://127.0.0.1:4173/
 
       - name: Upload e2e screenshots
         if: always()

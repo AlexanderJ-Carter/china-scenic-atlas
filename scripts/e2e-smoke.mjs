@@ -119,22 +119,39 @@ function check(name, ok, detail = '') {
 
 async function main() {
   console.log(`启动 Chrome … ${URL}`)
-  const chrome = spawn(CHROME, [
-    '--headless=new',
-    '--no-first-run',
-    '--remote-debugging-port=' + PORT,
-    '--user-data-dir=' + join(tmpdir(), 'scenic-e2e-profile'),
-    'about:blank',
-  ])
+  const profileDir = join(tmpdir(), `scenic-e2e-profile-${process.pid}`)
+  const chromeErr = []
+  // CI（GitHub Actions）必须加 --no-sandbox / --disable-dev-shm-usage，否则 headless 起不来
+  const chrome = spawn(
+    CHROME,
+    [
+      '--headless=new',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      `--remote-debugging-port=${PORT}`,
+      '--remote-debugging-address=127.0.0.1',
+      `--user-data-dir=${profileDir}`,
+      'about:blank',
+    ],
+    { stdio: ['ignore', 'ignore', 'pipe'] },
+  )
+  chrome.stderr.on('data', (chunk) => {
+    chromeErr.push(String(chunk))
+  })
   chrome.on('error', (e) => {
     console.error(`无法启动 Chrome（路径: ${CHROME}）: ${e.message}`)
     console.error('可通过环境变量 CHROME_PATH 指定浏览器路径。')
     process.exit(1)
   })
 
-  // 等待 DevTools 端口就绪（慢 CI 机器上 Chrome 启动可能超过 2s）
+  // 等待 DevTools 端口就绪（CI 冷启动可达数十秒）
   let ready = false
-  for (let i = 0; i < 100 && !ready; i++) {
+  for (let i = 0; i < 300 && !ready; i++) {
+    if (chrome.exitCode !== null) break
     try {
       const r = await fetch(`http://127.0.0.1:${PORT}/json/version`)
       ready = r.ok
@@ -143,7 +160,13 @@ async function main() {
     }
   }
   if (!ready) {
-    console.error('Chrome DevTools 端口 15 秒内未就绪')
+    console.error('Chrome DevTools 端口 45 秒内未就绪')
+    if (chrome.exitCode !== null) {
+      console.error(`Chrome 已退出，code=${chrome.exitCode}`)
+    }
+    if (chromeErr.length) {
+      console.error(chromeErr.join('').slice(0, 4000))
+    }
     chrome.kill('SIGKILL')
     process.exit(1)
   }
