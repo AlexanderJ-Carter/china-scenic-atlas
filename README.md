@@ -2,7 +2,7 @@
 
 中国 A 级旅游景区交互式可视化：全国视图展示 5A/4A 分布，**点击省级行政区进入该省地图**（市级边界实体化、邻省淡化背景），支持等级/类别/年份筛选、年份演进动画、搜索与富详情。
 
-**在线演示**：[alexanderj-carter.github.io/china-scenic-atlas](https://alexanderj-carter.github.io/china-scenic-atlas/)
+**在线演示**：[scenic.alexander.xin](https://scenic.alexander.xin/)
 
 ![全国视图](docs/screenshot-national.png) ![聚焦视图](docs/screenshot-focus.png)
 
@@ -80,7 +80,7 @@ Vue 3 + TypeScript + Vite · [Apache ECharts 6](https://echarts.apache.org/)（�
 
 ## 部署
 
-- **GitHub Pages**：推送 `main` / 打 `v*` tag / 手动触发 [deploy-pages.yml](.github/workflows/deploy-pages.yml)；Source 选「GitHub Actions」。演示站：https://alexanderj-carter.github.io/china-scenic-atlas/
+- **GitHub Pages**：推送 `main` / 打 `v*` tag / 手动触发 [deploy-pages.yml](.github/workflows/deploy-pages.yml)；Source 选「GitHub Actions」。演示站：https://scenic.alexander.xin/
 - **Docker**：`docker compose up --build` → http://localhost:8080
 
 ## ⚠️ 免责声明
